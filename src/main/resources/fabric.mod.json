@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "xbowcart",
+  "version": "${version}",
+  "name": "X-Bow Cart Test",
+  "description": "Client-side test mod for X-Bow TNT minecart sequencing.",
+  "authors": ["Rudra"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.rudra.xbowcart.XbowCartClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
