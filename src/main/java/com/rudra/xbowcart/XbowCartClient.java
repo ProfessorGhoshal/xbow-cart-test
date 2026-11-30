@@ -50,7 +50,7 @@ public class XbowCartClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        triggerKey = KeyMappingHelper.registerKeyBinding(new KeyMapping(
+        triggerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.xbowcart.trigger",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_LEFT_ALT,
@@ -71,7 +71,7 @@ public class XbowCartClient implements ClientModInitializer {
         }
 
         while (triggerKey.consumeClick()) {
-            if (currentStep == Step.IDLE && mc.screen == null) {
+            if (currentStep == Step.IDLE && mc.gui.screen() == null) {
                 startSequence(player, level);
             }
         }
