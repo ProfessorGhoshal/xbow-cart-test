@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,16 +31,20 @@ public class XbowCartClient implements ClientModInitializer {
     );
 
     private static KeyMapping triggerKey;
+    private static KeyMapping toggleReloadKey;
 
     private enum Step {
         IDLE,
         PLACE_RAIL,
         PLACE_CART,
         IGNITE_FRONT,
-        FIRE_CROSSBOW
+        FIRE_CROSSBOW,
+        RELOAD_CARTS
     }
 
     private Step currentStep = Step.IDLE;
+    private boolean autoReloadEnabled = true;
+
     private BlockPos firePos;
     private BlockPos railPos;
     private int railSlot = -1;
@@ -56,6 +61,13 @@ public class XbowCartClient implements ClientModInitializer {
                 CATEGORY
         ));
 
+        toggleReloadKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.xbowcart.toggle_reload",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_RALT,
+                CATEGORY
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
     }
 
@@ -67,6 +79,13 @@ public class XbowCartClient implements ClientModInitializer {
         if (player == null || level == null || gameMode == null) {
             reset();
             return;
+        }
+
+        while (toggleReloadKey.consumeClick()) {
+            autoReloadEnabled = !autoReloadEnabled;
+            player.sendOverlayMessage(Component.literal(
+                    "Auto-Reload TNT Minecarts: " + (autoReloadEnabled ? "ON" : "OFF")
+            ));
         }
 
         while (triggerKey.consumeClick()) {
@@ -133,6 +152,45 @@ public class XbowCartClient implements ClientModInitializer {
                 } else {
                     player.sendOverlayMessage(Component.literal("Crossbow not charged - switched only."));
                 }
+
+                if (autoReloadEnabled) {
+                    currentStep = Step.RELOAD_CARTS;
+                } else {
+                    reset();
+                }
+            }
+
+            case RELOAD_CARTS -> {
+                if (mc.gui.screen() != null || player.containerMenu != player.inventoryMenu) {
+                    reset();
+                    return;
+                }
+
+                Inventory inv = player.getInventory();
+                int targetHotbarSlot = (cartSlot >= 0 && cartSlot < 9 && inv.getItem(cartSlot).isEmpty())
+                        ? cartSlot
+                        : findFirstEmptyHotbarSlot(inv);
+
+                if (targetHotbarSlot == -1) {
+                    reset();
+                    return;
+                }
+
+                int backpackCartSlot = findBackpackTntMinecart(inv);
+                if (backpackCartSlot == -1) {
+                    player.sendOverlayMessage(Component.literal("No TNT Minecarts left in inventory!"));
+                    reset();
+                    return;
+                }
+
+                gameMode.handleContainerInput(
+                        player.inventoryMenu.containerId,
+                        backpackCartSlot,
+                        targetHotbarSlot,
+                        ContainerInput.SWAP,
+                        player
+                );
+                player.sendOverlayMessage(Component.literal("Reloaded 1 TNT Minecart."));
                 reset();
             }
 
@@ -191,6 +249,24 @@ public class XbowCartClient implements ClientModInitializer {
             }
         }
         return railSlot != -1 && cartSlot != -1 && flintSlot != -1 && crossbowSlot != -1;
+    }
+
+    private static int findFirstEmptyHotbarSlot(Inventory inv) {
+        for (int i = 0; i < 9; i++) {
+            if (inv.getItem(i).isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static int findBackpackTntMinecart(Inventory inv) {
+        for (int i = 9; i < 36; i++) {
+            if (inv.getItem(i).is(Items.TNT_MINECART)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static boolean isAnyRail(ItemStack stack) {
