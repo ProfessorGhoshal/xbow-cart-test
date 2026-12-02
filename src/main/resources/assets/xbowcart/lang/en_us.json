@@ -1,4 +1,5 @@
 {
   "key.xbowcart.trigger": "Trigger X-Bow Cart Sequence",
-  "key.category.xbowcart.category": "X-Bow Cart Test"
+  "key.xbowcart.toggle_reload": "Toggle Auto-Reload TNT Minecarts",
+  "key.category.xbowcart.category": "X-Bow Cart"
 }
