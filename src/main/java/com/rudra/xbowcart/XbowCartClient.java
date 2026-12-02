@@ -22,7 +22,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 public class XbowCartClient implements ClientModInitializer {
 
@@ -52,8 +51,8 @@ public class XbowCartClient implements ClientModInitializer {
     public void onInitializeClient() {
         triggerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.xbowcart.trigger",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_LEFT_ALT,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_LALT,
                 CATEGORY
         ));
 
